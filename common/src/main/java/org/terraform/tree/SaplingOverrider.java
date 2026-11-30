@@ -17,6 +17,7 @@ import org.terraform.coregen.populatordata.PopulatorDataDeferredWrite;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.SimpleLocation;
 import org.terraform.data.TerraformWorld;
+import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.main.config.TConfig;
 import org.terraform.utils.GenUtils;
 import org.terraform.utils.version.V_1_20;
@@ -181,7 +182,7 @@ public class SaplingOverrider implements Listener {
                     states);
             Bukkit.getServer().getPluginManager().callEvent(newEv);
             if(!newEv.isCancelled()){
-                states.forEach(BlockState::update);
+                states.forEach(bs->bs.update(true));
             }
         }
     }
