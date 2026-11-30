@@ -1,9 +1,14 @@
 package org.terraform.data;
 
+import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.jetbrains.annotations.NotNull;
 
 public record SimpleLocation(int x, int y, int z) {
+
+    public SimpleLocation(@NotNull Location other) {
+        this((int) other.getX(), (int) other.getY(), (int) other.getZ());
+    }
 
     public SimpleLocation(@NotNull SimpleLocation other) {
         this(other.x, other.y, other.z);

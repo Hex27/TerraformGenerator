@@ -12,35 +12,44 @@ import org.terraform.data.SimpleLocation;
 import org.terraform.data.TerraformWorld;
 
 import java.util.HashMap;
+import java.util.Map;
 
-public class PopulatorDataWriteTracker extends PopulatorDataAbstract{
+public class PopulatorDataDeferredWrite extends PopulatorDataAbstract{
     private final PopulatorDataAbstract delegate;
     public final HashMap<SimpleLocation, BlockData> written;
-    public PopulatorDataWriteTracker(PopulatorDataAbstract delegate) {
+    public PopulatorDataDeferredWrite(PopulatorDataAbstract delegate) {
         this.delegate = delegate;
         this.written = new HashMap<>();
     }
 
+    public void Commit(){
+        for(Map.Entry<SimpleLocation, BlockData> entry : this.written.entrySet()) {
+            delegate.setBlockData(entry.getKey().x(),entry.getKey().y(),entry.getKey().z(), entry.getValue());
+        }
+    }
+
     @Override
     public @NotNull Material getType(int x, int y, int z) {
+        SimpleLocation loc = new SimpleLocation(x,y,z);
+        if(written.containsKey(loc)) return written.get(loc).getMaterial();
         return delegate.getType(x, y, z);
     }
 
     @Override
     public @NotNull BlockData getBlockData(int x, int y, int z) {
+        SimpleLocation loc = new SimpleLocation(x,y,z);
+        if(written.containsKey(loc)) return written.get(loc);
         return delegate.getBlockData(x, y, z);
     }
 
     @Override
     public void setType(int x, int y, int z, Material type) {
         written.put(new SimpleLocation(x,y,z), Bukkit.createBlockData(type));
-        delegate.setType(x, y, z, type);
     }
 
     @Override
     public void setBlockData(int x, int y, int z, @NotNull BlockData data) {
         written.put(new SimpleLocation(x,y,z), data);
-        delegate.setBlockData(x, y, z, data);
     }
 
     @Override
@@ -63,12 +72,16 @@ public class PopulatorDataWriteTracker extends PopulatorDataAbstract{
         return delegate.getChunkZ();
     }
 
+    //@deprecated NOT DEFERRED.
     @Override
+    @Deprecated()
     public void setSpawner(int rawX, int rawY, int rawZ, EntityType type) {
         delegate.setSpawner(rawX, rawY, rawZ, type);
     }
 
+    //@deprecated NOT DEFERRED.
     @Override
+    @Deprecated()
     public void lootTableChest(int x, int y, int z, TerraLootTable table) {
         delegate.lootTableChest(x, y, z, table);
     }

@@ -13,8 +13,9 @@ import org.terraform.biome.flat.DappledForestHandler;
 import org.terraform.biome.flat.PaleForestHandler;
 import org.terraform.coregen.bukkit.TerraformGenerator;
 import org.terraform.coregen.populatordata.PopulatorDataPostGen;
-import org.terraform.coregen.populatordata.PopulatorDataWriteTracker;
+import org.terraform.coregen.populatordata.PopulatorDataDeferredWrite;
 import org.terraform.data.SimpleBlock;
+import org.terraform.data.SimpleLocation;
 import org.terraform.data.TerraformWorld;
 import org.terraform.main.config.TConfig;
 import org.terraform.utils.GenUtils;
@@ -24,6 +25,7 @@ import org.terraform.utils.version.V_26_3;
 import org.terraform.utils.version.Version;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 
@@ -45,7 +47,9 @@ public class SaplingOverrider implements Listener {
             return;
         }
         TerraformWorld tw = TerraformWorld.get(event.getWorld());
-        PopulatorDataWriteTracker data = new PopulatorDataWriteTracker(new PopulatorDataPostGen(event.getLocation().getChunk()));
+        //Commit is NOT called, so writes do not go through. This is handled entirely by
+        // blockstate.update instead.
+        PopulatorDataDeferredWrite data = new PopulatorDataDeferredWrite(new PopulatorDataPostGen(event.getLocation().getChunk()));
         int x = event.getLocation().getBlockX();
         int y = event.getLocation().getBlockY();
         int z = event.getLocation().getBlockZ();
@@ -167,13 +171,18 @@ public class SaplingOverrider implements Listener {
             event.setCancelled(true);
             ArrayList<BlockState> states = new ArrayList<>();
             data.written.forEach((loc,blockData)->{
-                states.add(event.getWorld().getBlockState(loc.x(),loc.y(),loc.z()));
+                var s = event.getWorld().getBlockState(loc.x(),loc.y(),loc.z());
+                s.setBlockData(blockData);
+                states.add(s);
             });
             var newEv = new TerraformStructureGrowEvent(event.getLocation(),
                     event.getSpecies(), event.isFromBonemeal(),
                     event.getPlayer(),
-                    List.copyOf(states));
+                    states);
             Bukkit.getServer().getPluginManager().callEvent(newEv);
+            if(!newEv.isCancelled()){
+                states.forEach(BlockState::update);
+            }
         }
     }
 
