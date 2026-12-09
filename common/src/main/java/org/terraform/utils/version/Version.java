@@ -34,6 +34,7 @@ public enum Version {
     v26_1_2("v26_1",23),
     v26_2("v26_2",24),
     v26_3("v26_3",25),
+    v26_4("v26_4",26),
     ;
     final String packName;
     final int priority;
