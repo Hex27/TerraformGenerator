@@ -78,11 +78,12 @@ public class PopulatorDataSpigotAPI extends PopulatorDataAbstract
 
     @Override
     public Biome getBiome(int rawX, int rawZ) {
-        if (!lr.isInRegion(rawX, 50, rawZ)) {
-            TerraformGeneratorPlugin.logger.error("Tried to access biome outside of LR bounds at: "+rawX + "," + rawZ + " from LR centered at chunk " + chunkX + "," + chunkZ);
-            return Biome.PLAINS;
-        }
-        return lr.getBiome(rawX, 50, rawZ);
+//        if (!lr.isInRegion(rawX, 50, rawZ)) {
+//            TerraformGeneratorPlugin.logger.error("Tried to access biome outside of LR bounds at: "+rawX + "," + rawZ + " from LR centered at chunk " + chunkX + "," + chunkZ);
+//            return Biome.PLAINS;
+//        }
+//        return lr.getBiome(rawX, 50, rawZ);
+        return tw.getBiomeBank(rawX, rawZ).getHandler().getBiome();
     }
 
     @Override

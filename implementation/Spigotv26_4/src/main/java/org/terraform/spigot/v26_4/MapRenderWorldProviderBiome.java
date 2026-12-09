@@ -1,4 +1,4 @@
-package org.terraform.v26_4;
+package org.terraform.spigot.v26_4;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;

@@ -1,4 +1,4 @@
-package org.terraform.v26_4;
+package org.terraform.spigot.v26_4;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.storage.loot.LootTable;

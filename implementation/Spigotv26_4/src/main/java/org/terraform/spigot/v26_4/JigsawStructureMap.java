@@ -1,4 +1,4 @@
-package org.terraform.v26_4;
+package org.terraform.spigot.v26_4;
 
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;

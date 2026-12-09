@@ -1,4 +1,4 @@
-package org.terraform.v26_4;
+package org.terraform.spigot.v26_4;
 
 import org.apache.commons.lang3.StringUtils;
 import org.bukkit.Tag;
