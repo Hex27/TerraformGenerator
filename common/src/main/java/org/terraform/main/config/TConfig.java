@@ -27,18 +27,24 @@ public class TConfig extends YamlFileInterface {
     @YamlComment("Set to false to disable rivers entirely.")
     public boolean HEIGHT_MAP_RIVERS_ENABLED = true;
     @YamlKey("heightmap.land-height-amplifier")
+    @YamlComment("Multiplies all land above sea level by this number.")
     public float HEIGHT_MAP_LAND_HEIGHT_AMPLIFIER = 1f;
     @YamlKey("heightmap.sea-level")
+    @YamlComment("Controls which Y the sea level is at")
     public int HEIGHT_MAP_SEA_LEVEL = 62;
     @YamlKey("heightmap.bedrock-height")
+    @YamlComment("The maximum height random bedrock can reach from minimum Y")
     public int HEIGHT_MAP_BEDROCK_HEIGHT = 5;
     @YamlKey("heightmap.bedrock-density")
+    @YamlComment("The density of random bedrock above the minimum Y. 100 means zero air gaps, 0 means no bedrock above the base layer.")
     public int HEIGHT_MAP_BEDROCK_DENSITY = 70;
     @YamlKey("heightmap.spawn-flat-radius")
+    @YamlComment("Forces a certain radius from 0,0 to have zero rivers and be generally flatter than usual.")
     public int HEIGHT_MAP_SPAWN_FLAT_RADIUS = -1;
 
     // -=[CLIMATES]=-
     @YamlKey("climate.humid-vegetation.minimum-temperature")
+    @YamlComment("For controlling climate, see https://github.com/Hex27/TerraformGenerator/wiki/Biome-Distribution")
     public double CLIMATE_HUMIDVEGETATION_MINTEMP = -0.35d;
     @YamlKey("climate.humid-vegetation.maximum-temperature")
     public double CLIMATE_HUMIDVEGETATION_MAXTEMP = 4d;
@@ -91,38 +97,55 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.force.force-type")
     public String BIOME_FORCED_BIOME = "PLAINS";
     @YamlKey("biome.temperature-frequency")
+    @YamlComment("High numbers make temperature vary more erratically (i.e. smaller & closer cold/hot biomes)")
     public float BIOME_TEMPERATURE_FREQUENCY = 0.03f;
     @YamlKey("biome.moisture-frequency")
+    @YamlComment("High numbers make moisture vary more erratically (i.e. smaller & closer dry/vegetation biomes)")
     public float BIOME_MOISTURE_FREQUENCY = 0.03f;
     @YamlKey("biome.mountainous-threshold")
+    @YamlComment("Decrease to make mountain ranges wider")
     public float BIOME_MOUNTAINOUS_THRESHOLD = 10.5f;
-    @YamlKey("biome.mountainous-normal-peak-max")
-    public float BIOME_MOUNTAINOUS_BESIDE_NORMAL_PEAK_MAX = 1.6f;
-    @YamlKey("biome.mountainous-normal-peak-min")
-    public float BIOME_MOUNTAINOUS_BESIDE_NORMAL_PEAK_MIN = 1.4f;
-    @YamlKey("biome.mountainous-mount-peak-max")
-    public float BIOME_MOUNTAINOUS_BESIDE_MOUNT_PEAK_MAX = 2.7f;
-    @YamlKey("biome.mountainous-mount-peak-min")
-    public float BIOME_MOUNTAINOUS_BESIDE_MOUNT_PEAK_MIN = 2f;
-    @YamlKey("biome.mountainous-beside-ocean-connector-mult")
-    public float BIOME_MOUNTAINOUS_CONNECTOR_OCEAN_MULT = 1.25f;
-    @YamlKey("biome.mountainous-mount-connector-mult")
-    public float BIOME_MOUNTAINOUS_CONNECTOR_MOUNT_MULT = 1.7f;
     @YamlKey("biome.highmountains-threshold")
+    @YamlComment("Threshold for mountain cores. Decrease this number if you want more mountains to count as cores. May make very sharp changes in land.")
     public float BIOME_HIGH_MOUNTAINOUS_THRESHOLD = 20.5f;
     @YamlKey("biome.mountainous-frequency")
+    @YamlComment("Increase this number if you want more mountains, but narrower clusters. In general, if you want to change the width/height of mountain ranges, you should tune both mountainous thresholds and this frequency.")
     public double BIOME_MOUNTAINOUS_FREQUENCY = 0.1d;
+    @YamlKey("biome.mountainous-normal-peak-max")
+    @YamlComment("Maximum multiplier for the sides of each mountain which tend to connect to flat land. Higher number makes a taller core.")
+    public float BIOME_MOUNTAINOUS_BESIDE_NORMAL_PEAK_MAX = 1.6f;
+    @YamlKey("biome.mountainous-normal-peak-min")
+    @YamlComment("Minimum multiplier for the sides of each mountain.")
+    public float BIOME_MOUNTAINOUS_BESIDE_NORMAL_PEAK_MIN = 1.4f;
+    @YamlKey("biome.mountainous-mount-peak-max")
+    @YamlComment("Maximum multiplier for the core of each mountain. Higher numbers make the apex of each mountain possibly taller.")
+    public float BIOME_MOUNTAINOUS_BESIDE_MOUNT_PEAK_MAX = 2.7f;
+    @YamlKey("biome.mountainous-mount-peak-min")
+    @YamlComment("Minimum multiplier for the core of each mountain.")
+    public float BIOME_MOUNTAINOUS_BESIDE_MOUNT_PEAK_MIN = 2f;
+    @YamlKey("biome.mountainous-beside-ocean-connector-mult")
+    @YamlComment("Special multiplier for controlling how mountains connect to oceans. Make this higher if you want mountains to cut off more sharply into oceans.")
+    public float BIOME_MOUNTAINOUS_CONNECTOR_OCEAN_MULT = 1.25f;
+    @YamlKey("biome.mountainous-mount-connector-mult")
+    @YamlComment("Special multiplier for how mountains connect to each other. Make this larger if you want mountains to be taller between each other.")
+    public float BIOME_MOUNTAINOUS_CONNECTOR_MOUNT_MULT = 1.7f;
     @YamlKey("biome.oceanic-frequency")
+    @YamlComment("Increase this number if you want smaller oceans that are more closely packed together.")
     public float BIOME_OCEANIC_FREQUENCY = 0.11f;
     @YamlKey("biome.oceanic-threshold")
+    @YamlComment("Decrease this number if you want wider oceans.")
     public float BIOME_OCEANIC_THRESHOLD = 22f;
     @YamlKey("biome.cave.crystalline-cluster.separation")
+    @YamlComment("Average distance between each cluster")
     public int BIOME_CAVE_CRYSTALLINECLUSTER_SEPARATION = 86;
     @YamlKey("biome.cave.crystalline-cluster.separation-maxpertub")
+    @YamlComment("Maximum variance of separation. Increase this number if you want the distribution to be more random")
     public double BIOME_CAVE_CRYSTALLINECLUSTER_MAXPERTUB = 0.37f;
     @YamlKey("biome.cave.crystalline-cluster.minsize")
+    @YamlComment("Minimum radius of the cluster")
     public int BIOME_CAVE_CRYSTALLINECLUSTER_MINSIZE = 7;
     @YamlKey("biome.cave.crystalline-cluster.maxsize")
+    @YamlComment("Maximum radius of the cluster")
     public int BIOME_CAVE_CRYSTALLINECLUSTER_MAXSIZE = 11;
     @YamlKey("biome.cave.fluid-cluster.minsize")
     public int BIOME_CAVE_FLUIDCLUSTER_MINSIZE = 7;
@@ -158,17 +181,21 @@ public class TConfig extends YamlFileInterface {
     public double BIOME_CAVE_SULFUR_SPRING_CHANCE = 0.002f;
 
     @YamlKey("biome.deep-oceanic-threshold")
+    @YamlComment("Decrease this if you want fewer shallow oceans.")
     public float BIOME_DEEP_OCEANIC_THRESHOLD = 27f;
     @YamlKey("biome.dithering")
+    @YamlComment("Controls the random blocks between each biome which smooth transitions.")
     public double BIOME_DITHER = 0.04d;
     @YamlComment("Controls the size of each biome. Changing this also changes the distance between each structure. The default 7 means that each biome is 2^7=128 blocks wide.")
     @YamlKey("biome.biomesection-bitshifts")
     public int BIOME_SECTION_BITSHIFTS = 7;
     @YamlKey("biome.clay-deposit-radius")
+    @YamlComment("Controls the size of clay deposits inside river beds.")
     public float BIOME_CLAY_DEPOSIT_SIZE = 3f;
     @YamlKey("biome.clay-deposit-chance-out-of-thousand")
     public int BIOME_CLAY_DEPOSIT_CHANCE_OUT_OF_THOUSAND = 3;
     @YamlKey("biome.single.land")
+    @YamlComment("Makes all land biomes this biome if it is not disabled. You can find the code name of each biome here: https://github.com/Hex27/TerraformGenerator/blob/master/common/src/main/java/org/terraform/biome/BiomeBank.java")
     public String BIOME_SINGLE_TERRESTRIAL_TYPE = "disabled";
     @YamlKey("biome.single.ocean")
     public String BIOME_SINGLE_OCEAN_TYPE = "disabled";
@@ -181,6 +208,7 @@ public class TConfig extends YamlFileInterface {
     // BIOME_SINGLE_RIVER_TYPE("biome.single.river", "disabled"),
     // BIOME_SINGLE_BEACH_TYPE("biome.single.beach", "disabled"),
     @YamlKey("biome.defaults.flat")
+    @YamlComment("It can be possible to disable a biome that may be needed in a climate (i.e. if you disable both badlands and desert). These options control the default biome that spawns instead. Find a list of all biomes here: https://github.com/Hex27/TerraformGenerator/blob/master/common/src/main/java/org/terraform/biome/BiomeBank.java")
     public String BIOME_DEFAULT_FLAT = "PLAINS";
     @YamlKey("biome.defaults.oceanic")
     public String BIOME_DEFAULT_OCEANIC = "OCEAN";
@@ -196,6 +224,7 @@ public class TConfig extends YamlFileInterface {
     public String BIOME_DEFAULT_BEACH = "SANDY_BEACH";
 
     // Biome specific
+    @YamlComment("Each biome climate can spawn a specific pool of biomes. The weight of a biome solely controls its frequency relative to other biomes inside its own climate. For example, if Desert has a weight of 3, and Badlands a weight of 1, every 3 in 4 hot dry biomes will be deserts. Setting a biome's weight to 0 is the same as disabling it. If you want to disable all the biomes in a climate, it may be better to configure climate instead.")
     @YamlKey("biome.rockymountains.weight")
     public int BIOME_ROCKY_MOUNTAINS_WEIGHT = 1;
 /*    @YamlKey("biome.windswepthills.weight")
@@ -213,8 +242,10 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.shatteredsavanna.weight")
     public int BIOME_SHATTERED_SAVANNA_WEIGHT = 4;
     @YamlKey("biome.desertmountains.weight")
+    @YamlComment("This was disabled because it was deemed too goofy. You can turn it back on if you so desire.")
     public int BIOME_DESERT_MOUNTAINS_WEIGHT = 0;
     @YamlKey("biome.desertmountains.place-yellow-concrete")
+    @YamlComment("The disabled desert mountains biome spawned yellow concrete and yellow concrete powder. You can disable it here if you turned the biome on.")
     public boolean BIOME_DESERT_MOUNTAINS_YELLOW_CONCRETE = true;
     @YamlKey("biome.desertmountains.place-yellow-concrete-powder")
     public boolean BIOME_DESERT_MOUNTAINS_YELLOW_CONCRETE_POWDER = true;
@@ -257,6 +288,7 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.plains.weight")
     public int BIOME_PLAINS_WEIGHT = 7;
     @YamlKey("biome.plains.tree_interval")
+    @YamlComment("Average distance between each tree in a plains biome")
     public int BIOME_PLAINS_TREE_INTERVAL = 16;
     @YamlKey("biome.meadow.weight")
     public int BIOME_MEADOW_WEIGHT = 3;
@@ -273,6 +305,7 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.savanna.weight")
     public int BIOME_SAVANNA_WEIGHT = 6;
     @YamlKey("biome.savanna.tallgrass-chance-of-10000")
+    @YamlComment("The probability of spawning tall grass per block in a savanna. By default, this is 50% (5000/10000)")
     public int BIOME_SAVANNA_TALLGRASSCHANCE = 5000;
     @YamlKey("biome.muddybog.weight")
     public int BIOME_MUDDYBOG_WEIGHT = 2;
@@ -301,6 +334,7 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.badlands.plateaus.frequency")
     public float BIOME_BADLANDS_PLATEAU_FREQUENCY = 0.01f;
     @YamlKey("biome.badlands.plateaus.commonness")
+    @YamlComment("I forgot what this does. It may be related to how tall shorter badlands plateaus are.")
     public double BIOME_BADLANDS_PLATEAU_COMMONNESS = 0.18d;
     @YamlKey("biome.taiga.weight")
     public int BIOME_TAIGA_WEIGHT = 6;
@@ -324,19 +358,23 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("biome.darkforest.weight")
     public int BIOME_DARK_FOREST_WEIGHT = 5;
     @YamlKey("biome.darkforest.spawn-heads")
+    @YamlComment("Darkforests may spawn steve heads in them. You can turn it off here.")
     public boolean BIOME_DARK_FOREST_SPAWN_HEADS = true;
     @YamlKey("biome.swamp.weight")
     public int BIOME_SWAMP_WEIGHT = 5;
     @YamlKey("biome.mangrove.weight")
     public int BIOME_MANGROVE_WEIGHT = 5;
     @YamlKey("biome.oasis.commonness")
+    @YamlComment("Increase this if you want wider oasis in deserts.")
     public double BIOME_OASIS_COMMONNESS = 1d;
     @YamlKey("biome.oasis.frequency")
+    @YamlComment("Increase this if you want smaller, but less spaced out oasis in deserts.")
     public float BIOME_OASIS_FREQUENCY = 0.012f;
 
 
     // -=[TREES]=-
     @YamlKey("trees.big-jungle-trees.enabled")
+    @YamlComment("These tree options control whether the plugin spawns its large trees.")
     public boolean TREES_JUNGLE_BIG_ENABLED = true;
     @YamlKey("trees.big-taiga-trees.enabled")
     public boolean TREES_TAIGA_BIG_ENABLED = true;
@@ -360,6 +398,7 @@ public class TConfig extends YamlFileInterface {
     // -=[MISC]=-
     // MISC_SMOOTH_DESIGN("misc.smooth-design",false),
     @YamlKey("misc.custom-small-trees-from-saplings.enabled")
+    @YamlComment("These options control which trees players can grow from saplings. By default, all vanilla trees are replaced with TerraformGenerator trees")
     public boolean MISC_SAPLING_CUSTOM_TREES_ENABLED = true;
     @YamlKey("misc.custom-small-trees-from-saplings.big-jungle-tree")
     public boolean MISC_SAPLING_CUSTOM_TREES_BIGTREES_JUNGLE = true;
@@ -372,31 +411,43 @@ public class TConfig extends YamlFileInterface {
     @YamlComment("The gradient refers to the steepness of the ground before tree generation is stopped. Higher gradient allows trees to generate in steeper slopes.")
     public double MISC_TREES_GRADIENT_LIMIT = 1.3d;
     @YamlKey("misc.use-slabs-to-smooth-terrain")
+    @YamlComment("An option used by Eroded Plains and Gorge to add slabs along their ridges.")
     public boolean MISC_USE_SLABS_TO_SMOOTH = true;
 
     // -=[DEVSTUFF]=-
     @YamlKey("dev-stuff.suppress-watchdog")
+    @YamlComment("TerraformGenerator artificially ticks the watchdog thread when performing world generation because it may lag the server while doing so. This removes unhelpful watchdog console spam warning of lag, because the lag source is obvious. If this behaviour is undesirable, you can shut it off here.")
     public boolean DEVSTUFF_SUPPRESS_WATCHDOG = true;
     @YamlKey("dev-stuff.chunk-cache-size")
+    @YamlComment("Generally no reason to tune this. Please refer to usage in code if you want to change it.")
     public int DEVSTUFF_CHUNKCACHE_SIZE = 6000;
     @YamlKey("dev-stuff.biomecache-size")
+    @YamlComment("Generally no reason to tune this. Please refer to usage in code if you want to change it.")
     public int DEVSTUFF_CHUNKBIOMES_SIZE = 3000;
     // DEVSTUFF_EXPERIMENTAL_STRUCTURE_PLACEMENT("dev-stuff.experimental-structure-placement", false),
     @YamlKey("dev-stuff.debug-mode")
+    @YamlComment("Enables debug console logging.")
     public boolean DEVSTUFF_DEBUG_MODE = false;
     @YamlKey("dev-stuff.force-only-vanilla-mushrooms")
+    @YamlComment("Replaces custom large mushrooms with vanilla large mushrooms.")
     public boolean DEVSTUFF_VANILLA_MUSHROOMS = false;
     @YamlKey("dev-stuff.patcher-cache-max-size")
+    @YamlComment("TerraformGenerator needs to 'go back' and correct a few blocks now and then. This may result in a noticeable lag spike every now and then while generating. This option increases the duration between each lag spike, but may make each spike worse.")
     public int DEVSTUFF_FLUSH_PATCHER_CACHE_FREQUENCY = 100;
     @YamlKey("dev-stuff.extended-commands")
+    @YamlComment("Enables developer commands, including commands which spawn structures. NOT INTENDED FOR END USER USE. Many of the commands are not intuitive. Do not run them on a live server with no backup.")
     public boolean DEVSTUFF_EXTENDED_COMMANDS = false;
     @YamlKey("dev-stuff.suppress-terraform-console-logs")
+    @YamlComment("TerraformGenerator normally logs to its log file in its plugin directory. Set this to false to make it log straight to the console instead.")
     public boolean DEVSTUFF_SUPPRESS_CONSOLE_LOGS = true;
     @YamlKey("dev-stuff.attempt-fixing-premature-generations")
+    @YamlComment("Legacy option which controls a hacky fix.")
     public boolean DEVSTUFF_ATTEMPT_FIXING_PREMATURE = true;
     @YamlKey("dev-stuff.vanilla-structure-locate-timeoutmillis")
+    @YamlComment("Controls how long it takes before TerraformGenerator gives up locating a structure, in milliseconds. This is relevant for lag spikes that may happen if you open a chest with a map in it, especially if TerraformGenerator fails to find specific structures.")
     public int DEVSTUFF_VANILLA_LOCATE_TIMEOUTMILLIS = 5000;
     @YamlKey("dev-stuff.vanilla-disable-locate")
+    @YamlComment("Completely disables vanilla locating, so cartographers and treasure chests stop giving maps. This may be desirable if the lag from this feature is too heavy. It can especially happen under certain custom configurations.")
     public boolean DEVSTUFF_VANILLA_LOCATE_DISABLE = false;
 
     @YamlComment("DOES NOT CHANGE WORLD HEIGHT. This is a dev option for overriding height limits to work with height-changing datapacks.")
@@ -407,9 +458,6 @@ public class TConfig extends YamlFileInterface {
     public int DEVSTUFF_OVERRIDE_MAXHEIGHT = 320;
 
     // -=[CAVES]=-
-    @YamlKey("caves.allow-flooded-caves")
-    public boolean CAVES_ALLOW_FLOODED_CAVES = false;
-
     @YamlComment("Bounded from 0.0 to 1.0. At 1.0, caves are completely blocked at a 200 block radius around each structure. Otherwise, caves gradually shrink towards large structures (even if they're on land). Does not apply to Strongholds.")
     @YamlKey("caves.structure-suppression-threshold")
     public float CAVES_STRUCTURE_SUPPRESSION_THRESHOLD = 0.5f;
@@ -427,27 +475,32 @@ public class TConfig extends YamlFileInterface {
     @YamlComment("This controls the distance between each large structure. By default, each biome section is 128 blocks wide")
     @YamlKey("structures.technical.megachunk.numbiomesections")
     public int STRUCTURES_MEGACHUNK_NUMBIOMESECTIONS = 4;
-    @YamlKey("structures.technical.megachunk.max-structures-per-megachunk")
-    public int STRUCTURES_MEGACHUNK_MAXSTRUCTURES = 3;
     @YamlKey("structures.mansion.enabled")
     public boolean STRUCTURES_MANSION_ENABLED = true;
     @YamlKey("structures.mansion.size")
+    @YamlComment("Controls how large a woodland mansion is.")
     public int STRUCTURES_MANSION_SIZE = 80;
     @YamlKey("structures.mansion.min-distance-blocks")
+    @YamlComment("In vanilla, woodland mansions must spawn a certain distance away from spawn. This config option controls that behaviour.")
     public int STRUCTURES_MANSION_MINDISTANCE = 5000;
     @YamlKey("structures.mansion.pillager-spawn-aggression")
+    @YamlComment("The number of times to try spawning additional vindicators. Raise this number if you want more vindicators.")
     public int STRUCTURES_MANSION_SPAWNAGGRESSION = 1;
     @YamlKey("structures.mansion.spawnratio")
     public double STRUCTURES_MANSION_SPAWNRATIO = 0.3d;
     @YamlKey("structures.mansion.chunk-exclusion-zone")
+    @YamlComment("Refers to the area around a mansion which cannot spawn big objects like trees.")
     public int STRUCTURES_MANSION_CHUNK_EXCLUSION_ZONE = 4;
     @YamlKey("structures.stronghold.enabled")
     public boolean STRUCTURES_STRONGHOLD_ENABLED = true;
     @YamlKey("structures.stronghold.failsafe-y")
+    @YamlComment("If a stronghold was above ground, force it to this Y instead.")
     public int STRUCTURES_STRONGHOLD_FAILSAFE_Y = -16;
     @YamlKey("structures.stronghold.min-y")
+    @YamlComment("Smallest Y a stronghold may spawn at.")
     public int STRUCTURES_STRONGHOLD_MIN_Y = 0;
     @YamlKey("structures.stronghold.max-y")
+    @YamlComment("Largest Y a stronghold may spawn at.")
     public int STRUCTURES_STRONGHOLD_MAX_Y = 25;
     @YamlKey("structures.monument.enabled")
     public boolean STRUCTURES_MONUMENT_ENABLED = true;
@@ -458,10 +511,13 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("structures.pyramid.spawn-ratio")
     public double STRUCTURES_PYRAMID_SPAWNRATIO = 0.3d;
     @YamlKey("structures.pyramid.spawn-elder-guardian")
+    @YamlComment("TerraformGenerator pyramids spawn an elder guardian to prevent block breaking. You can disable that here if it is too strange.")
     public boolean STRUCTURES_PYRAMID_SPAWN_ELDER_GUARDIAN = true;
     @YamlKey("structures.pyramid.suspicious-sand-per-antechamber")
+    @YamlComment("Controls the number of suspicious sand to spawn in each treasure room in the pyramid.")
     public int STRUCTURES_PYRAMID_SUSPICIOUS_SAND_COUNT_PER_ANTECHAMBER = 4;
     @YamlKey("structures.villagehouse.spawnratio")
+    @YamlComment("This spawnratio controls all village houses (mountain, farmhouse, animal farm).")
     public double STRUCTURES_VILLAGEHOUSE_SPAWNRATIO = 0.8d;
     @YamlKey("structures.mountainhouse.enabled")
     public boolean STRUCTURES_MOUNTAINHOUSE_ENABLED = true;
@@ -486,14 +542,17 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("structures.plainsvillage.enabled")
     public boolean STRUCTURES_PLAINSVILLAGE_ENABLED = true;
     @YamlKey("structures.plainsvillage.height-tolerance")
+    @YamlComment("Controls Bearding plains village structures. Bearding refers to forcefully flattening ground beneath objects.")
     public int STRUCTURES_PLAINSVILLAGE_HEIGHT_TOLERANCE = 10;
     @YamlKey("structures.village.chunk-exclusion-zone")
+    @YamlComment("Refers to the area around a plains village which cannot spawn big objects like trees.")
     public int STRUCTURES_VILLAGE_CHUNK_EXCLUSION_ZONE = 4;
     @YamlKey("structures.swamphut.enabled")
     public boolean STRUCTURES_SWAMPHUT_ENABLED = true;
     @YamlKey("structures.swamphut.spawnratio")
     public double STRUCTURES_SWAMPHUT_SPAWNRATIO = 0.4d;
     @YamlKey("structures.swamphut.count-per-megachunk")
+    @YamlComment("Small structures may spawn multiple times per megachunk unlike larger ones.")
     public int STRUCTURES_SWAMPHUT_COUNT_PER_MEGACHUNK = 1;
     @YamlKey("structures.desertwell.enabled")
     public boolean STRUCTURES_DESERTWELL_ENABLED = true;
@@ -502,6 +561,7 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("structures.desertwell.count-per-megachunk")
     public int STRUCTURES_DESERTWELL_COUNT_PER_MEGACHUNK = 2;
     @YamlKey("structures.small-dungeon.spawnratio")
+    @YamlComment("This controls the number of underground and drowned dungeons.")
     public double STRUCTURES_DUNGEONS_SPAWNRATIO = 0.4d;
     @YamlKey("structures.small-dungeon.count-per-megachunk")
     public int STRUCTURES_DUNGEONS_COUNT_PER_MEGACHUNK = 3;
@@ -510,6 +570,7 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("structures.drowned-dungeon.enabled")
     public boolean STRUCTURES_DROWNEDDUNGEON_ENABLED = true;
     @YamlKey("structures.drowned-dungeon.min-chunk-y")
+    @YamlComment("Drowned dungeons at the bottom of oceans want a minimum depth. This setting controls that behaviour.")
     public int STRUCTURES_DROWNEDDUNGEON_MIN_DEPTH = 52;
     @YamlKey("structures.drowned-dungeon.chance-out-of-1000")
     public int STRUCTURES_DROWNEDDUNGEON_CHANCE = 200;
@@ -548,16 +609,20 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("structures.mineshaft.spawnratio")
     public double STRUCTURES_MINESHAFT_SPAWNRATIO = 0.8d;
     @YamlKey("structures.mineshaft.min-y")
+    @YamlComment("Minimum Y at which a mineshaft may spawn.")
     public int STRUCTURES_MINESHAFT_MIN_Y = -10;
     @YamlKey("structures.mineshaft.max-y")
+    @YamlComment("Maximum Y at which a mineshaft may spawn.")
     public int STRUCTURES_MINESHAFT_MAX_Y = 30;
     @YamlKey("structures.catacombs.enabled")
     public boolean STRUCTURES_CATACOMBS_ENABLED = true;
     @YamlKey("structures.catacombs.spawnratio")
     public double STRUCTURES_CATACOMBS_SPAWNRATIO = 0.6d;
     @YamlKey("structures.catacombs.sizerollchance")
+    @YamlComment("Catacombs can keep extending downwards while there's space. Each level will roll this chance to see if it can keep expanding down.")
     public double STRUCTURES_CATACOMBS_SIZEROLLCHANCE = 0.40d;
     @YamlKey("structures.catacombs.max-levels")
+    @YamlComment("Maximum number of levels a catacomb may have.")
     public int STRUCTURES_CATACOMBS_MAX_LEVELS = 5;
     @YamlKey("structures.catacombs.min-y")
     public int STRUCTURES_CATACOMBS_MIN_Y = 0;
@@ -577,9 +642,8 @@ public class TConfig extends YamlFileInterface {
     public double STRUCTURES_LARGECAVE_SPAWNRATIO = 0.8d;
     @YamlKey("structures.badlands-mine.enabled")
     public boolean STRUCTURES_BADLANDS_MINE_ENABLED = true;
-    @YamlKey("structures.badlands-mine.distance-between-mines")
-    public int STRUCTURES_BADLANDS_MINE_DISTANCE = 8;
     @YamlKey("structures.badlands-mine.depth")
+    @YamlComment("Badlands mineshafts have openings that lead to a shaft. This option controls how deep that shaft is.")
     public int STRUCTURES_BADLANDS_MINE_DEPTH = 25;
     @YamlKey("structures.outpost.enabled")
     public boolean STRUCTURES_OUTPOST_ENABLED = true;
@@ -589,6 +653,7 @@ public class TConfig extends YamlFileInterface {
     // -=[ANIMALS]=-
     // BEES
     @YamlKey("animals.bee.hive-frequency")
+    @YamlComment("Controls how common beehives are. Increase for more beehives.")
     public double ANIMALS_BEE_HIVEFREQUENCY = 0.02d;
     // PIG
     @YamlKey("animals.pig.min-herd-size")
@@ -596,6 +661,7 @@ public class TConfig extends YamlFileInterface {
     @YamlKey("animals.pig.max-herd-size")
     public int ANIMALS_PIG_MAXHERDSIZE = 4;
     @YamlKey("animals.pig.chance")
+    @YamlComment("Setting chance to 0 is equivalent to disabling TerraformGenerator's handling of this animal.")
     public int ANIMALS_PIG_CHANCE = 2;
     // COW
     @YamlKey("animals.cow.min-herd-size")
@@ -779,16 +845,22 @@ public class TConfig extends YamlFileInterface {
 
     // COAL
     @YamlKey("ore.coal.chance-per-chunk")
+    @YamlComment("Chance for each potential vein from max-vein-count to generate.")
     public int ORE_COAL_CHANCE = 50;
     @YamlKey("ore.coal.max-vein-size")
+    @YamlComment("Maximum size of each vein.")
     public int ORE_COAL_VEINSIZE = 25;
     @YamlKey("ore.coal.max-vein-count")
+    @YamlComment("Number of times to try to spawn veins in a chunk.")
     public int ORE_COAL_MAXVEINNUMBER = 115;
     @YamlKey("ore.coal.common-spawn-height")
+    @YamlComment("Intensify spawning probabilities at this Y.")
     public int ORE_COAL_COMMONSPAWNHEIGHT = 96;
     @YamlKey("ore.coal.max-spawn-height")
+    @YamlComment("No veins above this height.")
     public int ORE_COAL_MAXSPAWNHEIGHT = 256;
     @YamlKey("ore.coal.min-spawn-height")
+    @YamlComment("No veins below this height.")
     public int ORE_COAL_MINSPAWNHEIGHT = 5;
 
     // IRON
