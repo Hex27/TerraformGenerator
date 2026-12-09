@@ -26,6 +26,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.structures.*;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import org.bukkit.craftbukkit.CraftWorld;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -64,7 +65,6 @@ public class NMSChunkGenerator extends ChunkGenerator {
     private final @NotNull ChunkGenerator delegate;
     private final @NotNull TerraformWorld tw;
     private final @NotNull MapRenderWorldProviderBiome mapRendererBS;
-    private final @NotNull TerraformWorldProviderBiome twBS;
     private final @NotNull TerraformMethodHandler createStructuresForSets;
     private final ArrayList<Identifier> possibleStructureSets = new ArrayList<>();
 
@@ -75,15 +75,20 @@ public class NMSChunkGenerator extends ChunkGenerator {
             throws NoSuchMethodException, SecurityException, NoSuchFieldException, IllegalAccessException
     {
         super(
-                delegate.getBiomeSource(), // BiomeSource d() is getBiomeSource()
+                new TerraformWorldProviderBiome(TerraformWorld.get(worldName, seed)), // BiomeSource d() is getBiomeSource()
                 delegate.generationSettingsGetter); // Idk what generationSettingsGetter is
         tw = TerraformWorld.get(worldName, seed);
         this.delegate = delegate;
 
+        //REPLACE uncachedBiomeResolver inside serverLevel.
+        // This helps to make maps render correctly, as it queries that cache.
+        ServerLevel level = ((CraftWorld)tw.getWorld()).getHandle();
+        var uncachedBiomeResolver = new TerraformFieldHandler(ServerLevel.class,"uncachedBiomeResolver");
+        uncachedBiomeResolver.field.set(level, new BiomeManager(this.biomeSource.createUncachedResolver(level.getChunkSource().randomState()), BiomeManager.obfuscateSeed(seed)));
+
         // Set the long term biome handler to this one. The normal behaving one
         // is initiated inside the cave carver
         mapRendererBS = new MapRenderWorldProviderBiome(tw);
-        twBS = new TerraformWorldProviderBiome(tw);
 
         //This is needed for addVanillaFeatures (c)
 
@@ -115,27 +120,32 @@ public class NMSChunkGenerator extends ChunkGenerator {
                 ResourceKey.class);
     }
 
-    @Override
-    public CompletableFuture<ChunkAccess> createBiomes(NoiseBiomeResolver noiseBiomeResolver, RandomState randomState, ChunkAccess protoChunk) {
-        return CompletableFuture.supplyAsync(() -> {
-            //Do not fill biomes at this step
-            //protoChunk.fillBiomes(new CachedChunkBiomeResolver(protoChunk, noiseBiomeResolver, BiomeManager.obfuscateSeed(randomState.seed())));
-            return protoChunk;
-        }, Util.backgroundExecutor().forName("createBiomes"));
-    }
-
-    @Override
-    public CompletableFuture<ChunkAccess> createNoiseBiomes(RandomState randomState, Blender blender, ProtoChunk protoChunk, PalettedContainerFactory containerFactory) {
-
-        return delegate.createNoiseBiomes(randomState, blender, protoChunk, containerFactory);
-    }
-
-
-    @Override // getBiomeSource
-    public @NotNull BiomeSource getBiomeSource() {
-        //return mapRendererBS;
-        return delegate.getBiomeSource();
-    }
+//    @Override
+//    public CompletableFuture<ChunkAccess> createBiomes(NoiseBiomeResolver noiseBiomeResolver, RandomState randomState, ChunkAccess protoChunk) {
+//        return CompletableFuture.supplyAsync(() -> {
+//            //Do not fill biomes at this step
+//            //protoChunk.fillBiomes(new CachedChunkBiomeResolver(protoChunk, noiseBiomeResolver, BiomeManager.obfuscateSeed(randomState.seed())));
+//            return protoChunk;
+//        }, Util.backgroundExecutor().forName("createBiomes"));
+//    }
+//
+//    @Override
+//    public CompletableFuture<ChunkAccess> createNoiseBiomes(RandomState randomState, Blender blender, ProtoChunk protoChunk, PalettedContainerFactory containerFactory) {
+//        return CompletableFuture.completedFuture(protoChunk);
+//        //return delegate.createNoiseBiomes(randomState, blender, protoChunk, containerFactory);
+//    }
+//
+//    @Override
+//    protected NoiseBiomeResolver decorateBiomeResolver(Blender blender, ProtoChunk protoChunk, NoiseBiomeResolver biomeResolver) {
+//        return mapRendererBS.createResolver(null);
+//    }
+//
+//
+//    @Override // getBiomeSource
+//    public @NotNull BiomeSource getBiomeSource() {
+//        return mapRendererBS;
+//        //return delegate.getBiomeSource();
+//    }
 
     public @NotNull TerraformWorld getTerraformWorld() {
         return tw;
@@ -380,8 +390,9 @@ public class NMSChunkGenerator extends ChunkGenerator {
         // Use twBS as it is the biome provider that actually calculates biomes.
         // The other one only returns river/plains
         return CompletableFuture.supplyAsync(()->{
+            //biomeSource should be TerraformWorldproviderBiome, which accepts a null sampler.
             chunkAccess.fillBiomes(new CachedChunkBiomeResolver(chunkAccess,
-                    twBS.getOrCreateBiomeResolver(), BiomeManager.obfuscateSeed(randomState.seed())));
+                    biomeSource.createResolver(null), BiomeManager.obfuscateSeed(randomState.seed())));
             // Call delegate to apply spigot ChunkGenerator;
             return delegate.buildTerrain(chunkAccess,blender,randomState, structuremanager, worldGenRegion, biome)
                     .join();

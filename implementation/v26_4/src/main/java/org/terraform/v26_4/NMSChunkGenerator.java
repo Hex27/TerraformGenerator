@@ -19,6 +19,8 @@ import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.feature.FeatureCountTracker;
+import net.minecraft.world.level.levelgen.placement.FeaturePlacer;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
@@ -62,7 +64,7 @@ public class NMSChunkGenerator extends ChunkGenerator {
     private final @NotNull ChunkGenerator delegate;
     private final @NotNull TerraformWorld tw;
     private final @NotNull MapRenderWorldProviderBiome mapRendererBS;
-    private final @NotNull TerraformWorldBiomeResolver biomeResolver;
+    private final @NotNull TerraformWorldProviderBiome twBS;
     private final @NotNull TerraformMethodHandler createStructuresForSets;
     private final ArrayList<Identifier> possibleStructureSets = new ArrayList<>();
 
@@ -81,7 +83,7 @@ public class NMSChunkGenerator extends ChunkGenerator {
         // Set the long term biome handler to this one. The normal behaving one
         // is initiated inside the cave carver
         mapRendererBS = new MapRenderWorldProviderBiome(tw);
-        biomeResolver = new TerraformWorldBiomeResolver(tw);
+        twBS = new TerraformWorldProviderBiome(tw);
 
         //This is needed for addVanillaFeatures (c)
 
@@ -113,6 +115,21 @@ public class NMSChunkGenerator extends ChunkGenerator {
                 ResourceKey.class);
     }
 
+    @Override
+    public CompletableFuture<ChunkAccess> createBiomes(NoiseBiomeResolver noiseBiomeResolver, RandomState randomState, ChunkAccess protoChunk) {
+        return CompletableFuture.supplyAsync(() -> {
+            //Do not fill biomes at this step
+            //protoChunk.fillBiomes(new CachedChunkBiomeResolver(protoChunk, noiseBiomeResolver, BiomeManager.obfuscateSeed(randomState.seed())));
+            return protoChunk;
+        }, Util.backgroundExecutor().forName("createBiomes"));
+    }
+
+    @Override
+    public CompletableFuture<ChunkAccess> createNoiseBiomes(RandomState randomState, Blender blender, ProtoChunk protoChunk, PalettedContainerFactory containerFactory) {
+
+        return delegate.createNoiseBiomes(randomState, blender, protoChunk, containerFactory);
+    }
+
 
     @Override // getBiomeSource
     public @NotNull BiomeSource getBiomeSource() {
@@ -128,16 +145,9 @@ public class NMSChunkGenerator extends ChunkGenerator {
         return MapCodec.unit(null);
     }
 
-    @Override // createBiomes
-    public @NotNull CompletableFuture<ChunkAccess> createBiomes(NoiseBiomeResolver noiseBiomeResolver, RandomState randomState, ChunkAccess protoChunk) {
-        return CompletableFuture.supplyAsync(() -> {
-            return protoChunk; // Don't do any calculations here, biomes are set in applyCarvers
-        }, Util.backgroundExecutor().forName("createBiomes"));
-    }
-
     @Override // findNearestMapStructure
     public Pair<BlockPos, Holder<Structure>> findNearestMapStructure(ServerLevel ServerLevel, @NotNull HolderSet<Structure> holderset,
-                                                    @NotNull BlockPos BlockPos, int i, boolean flag) {
+                                                                     @NotNull BlockPos BlockPos, int i, boolean flag) {
 
         int pX = BlockPos.getX(); // getX
         int pZ = BlockPos.getZ(); // getZ
@@ -225,128 +235,130 @@ public class NMSChunkGenerator extends ChunkGenerator {
     //This has to be overridden because calling the normal one will make vanilla
     // generate ores. The giant commented swath of stuff did it
     @Override
-    public void addVanillaDecorations(WorldGenLevel worldGenLevel, ChunkAccess chunkAccess, StructureManager structuremanager) { // CraftBukkit
-        ChunkPos ChunkPos = chunkAccess.getPos();
-        if (!SharedConstants.debugVoidTerrain(ChunkPos)) {
-            SectionPos sectionPos = SectionPos.of(ChunkPos, worldGenLevel.getMinSectionY());
-            BlockPos BlockPos = sectionPos.origin();
-            Registry<Structure> iregistry = worldGenLevel.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-            Map<Integer, List<Structure>> map = (Map<Integer, List<Structure>>)iregistry.stream().collect(Collectors.groupingBy((structurex) -> {
-                return structurex.step().ordinal();
+    public void addVanillaDecorations(WorldGenLevel level, ChunkAccess chunk, StructureManager structureManager) { // CraftBukkit
+        ChunkPos chunkpos = chunk.getPos();
+
+        if (!SharedConstants.debugVoidTerrain(chunkpos)) {
+            SectionPos sectionpos = SectionPos.of(chunkpos, level.getMinSectionY());
+            BlockPos blockpos = sectionpos.origin();
+            Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+            Map<Integer, List<Structure>> map = (Map) registry.stream().collect(Collectors.groupingBy((structure) -> {
+                return structure.step().ordinal();
             }));
-            //This is private c
-            List<FeatureSorter.StepFeatureData> list = (List<FeatureSorter.StepFeatureData>)this.featuresPerStep.get();
-            WorldgenRandom seededrandom = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
-            long i = seededrandom.setDecorationSeed(worldGenLevel.getSeed(), BlockPos.getX(), BlockPos.getZ());
-            Set<Holder<Biome>> set = new ObjectArraySet<Holder<Biome>>();
-            ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach((ChunkPos1) -> {
-                ChunkAccess ichunkaccess1 = worldGenLevel.getChunk(ChunkPos1.x(), ChunkPos1.z());
+            List<FeatureSorter.StepFeatureData> list = (List) this.featuresPerStep.get();
+            WorldgenRandom worldgenrandom = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
+            long i = worldgenrandom.setDecorationSeed(level.getSeed(), blockpos.getX(), blockpos.getZ());
+            Set<Holder<Biome>> set = new ObjectArraySet();
 
-                for (LevelChunkSection chunksection : ichunkaccess1.getSections()) {
-                    PalettedContainerRO<Holder<Biome>> palettedcontainerro = chunksection.getBiomes();
+            ChunkPos.rangeClosed(sectionpos.chunk(), 1).forEach((chunkpos1) -> {
+                ChunkAccess chunkaccess1 = level.getChunk(chunkpos1.x(), chunkpos1.z());
 
-                    Objects.requireNonNull(set);
-                    palettedcontainerro.getAll(set::add);
-                }
+                chunkaccess1.collectBiomesInPalette(set);
             });
             set.retainAll(this.biomeSource.possibleBiomes());
             int j = list.size();
+            FeaturePlacer featureplacer = new FeaturePlacer(level, this);
 
             try {
-                Registry iregistry1 = worldGenLevel.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
+                Registry<PlacedFeature> registry1 = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
                 int k = Math.max(GenerationStep.Decoration.values().length, j);
 
-                for(int l = 0; l < k; ++l) {
+                for (int l = 0; l < k; ++l) {
                     int i1 = 0;
-                    if (structuremanager.shouldGenerateStructures()) {
-                        for (Structure structure : (List<Structure>) map.getOrDefault(l, Collections.emptyList())) {
-                            seededrandom.setFeatureSeed(i, i1, l);
+
+                    if (structureManager.shouldGenerateStructures()) {
+                        for (Structure structure : map.getOrDefault(l, Collections.emptyList())) {
+                            worldgenrandom.setFeatureSeed(i, i1, l);
                             Supplier<String> supplier = () -> {
-                                Optional<String> optional = iregistry.getResourceKey(structure).map(Object::toString);
+                                Optional optional = registry.getResourceKey(structure).map(Object::toString);
+
                                 Objects.requireNonNull(structure);
-                                return (String)optional.orElseGet(structure::toString);
+                                return (String) optional.orElseGet(structure::toString);
                             };
 
                             try {
-                                worldGenLevel.setCurrentlyGenerating(supplier);
-                                structuremanager.startsForStructure(sectionPos.x(),sectionPos.z(), structure).forEach((structurestart) -> {
-                                    try{
-                                        structurestart.placeInChunk(worldGenLevel, structuremanager, this,
-                                                seededrandom, (BoundingBox) getWriteableArea.method.invoke(null,chunkAccess),
-                                                ChunkPos);
+                                level.setCurrentlyGenerating(supplier);
+                                structureManager.startsForStructure(sectionpos.x(), sectionpos.z(), structure).forEach((structurestart) -> {
+                                    try {
+                                        structurestart.placeInChunk(level, structureManager, this, worldgenrandom, (BoundingBox) getWriteableArea.method.invoke(null,chunk), chunkpos);
                                     }catch(IllegalAccessException | InvocationTargetException e){
                                         CrashReport crashreport = CrashReport.forThrowable(e, "TerraformGenerator");
                                         throw new ReportedException(crashreport);
                                     }
                                 });
-                            } catch (Exception var31) {
-                                CrashReport crashreport = CrashReport.forThrowable(var31, "Feature placement");
-                                CrashReportCategory crashreportsystemdetails = crashreport.addCategory("Feature");
+                            } catch (Exception exception) {
+                                CrashReport crashreport = CrashReport.forThrowable(exception, "Feature placement");
+                                CrashReportCategory crashreportcategory = crashreport.addCategory("Feature");
+
                                 Objects.requireNonNull(supplier);
-                                crashreportsystemdetails.setDetail("Description", supplier::get);
+                                crashreportcategory.setDetail("Description", supplier::get);
                                 throw new ReportedException(crashreport);
                             }
+
+                            ++i1;
                         }
                     }
-
                     //This section creates ores. In order to see what the other stuff is,
                     // refer to previous version's code.
-/*
+                    /*
                     if (l < j) {
                         IntSet intset = new IntArraySet();
-                        Iterator var35 = set.iterator();
 
-                        while(var35.hasNext()) {
-                            Holder holder = (Holder)var35.next();
-                            List list1 = ((BiomeSettingsGeneration)this.d.apply(holder)).c();
+                        for (Holder<Biome> holder : set) {
+                            List<HolderSet<PlacedFeature>> list1 = ((BiomeGenerationSettings) this.generationSettingsGetter.apply(holder)).features();
+
                             if (l < list1.size()) {
-                                HolderSet holderset = (HolderSet)list1.get(l);
-                                FeatureSorter.b featuresorter_b = (FeatureSorter.b)list.get(l);
-                                holderset.a().map(Holder::a).forEach((placedfeaturex) -> {
-                                    intset.add(featuresorter_b.b().applyAsInt(placedfeaturex));
+                                HolderSet<PlacedFeature> holderset = (HolderSet) list1.get(l);
+                                FeatureSorter.StepFeatureData featuresorter_stepfeaturedata = (FeatureSorter.StepFeatureData) list.get(l);
+
+                                holderset.stream().map(Holder::value).forEach((placedfeature) -> {
+                                    intset.add(featuresorter_stepfeaturedata.indexMapping().applyAsInt(placedfeature));
                                 });
                             }
                         }
 
                         int j1 = intset.size();
                         int[] aint = intset.toIntArray();
-                        Arrays.sort(aint);
-                        FeatureSorter.b featuresorter_b1 = (FeatureSorter.b)list.get(l);
 
-                        for(int k1 = 0; k1 < j1; ++k1) {
+                        Arrays.sort(aint);
+                        FeatureSorter.StepFeatureData featuresorter_stepfeaturedata1 = (FeatureSorter.StepFeatureData) list.get(l);
+
+                        for (int k1 = 0; k1 < j1; ++k1) {
                             int l1 = aint[k1];
-                            PlacedFeature placedfeature = (PlacedFeature)featuresorter_b1.a().get(l1);
-                            Supplier supplier1 = () -> {
-                                Optional optional = iregistry1.d(placedfeature).map(Object::toString);
+                            PlacedFeature placedfeature = (PlacedFeature) featuresorter_stepfeaturedata1.features().get(l1);
+                            Supplier<String> supplier1 = () -> {
+                                Optional optional = registry1.getResourceKey(placedfeature).map(Object::toString);
+
                                 Objects.requireNonNull(placedfeature);
-                                Objects.requireNonNull(placedfeature);
-                                return (String)optional.orElseGet(placedfeature::toString);
+                                return (String) optional.orElseGet(placedfeature::toString);
                             };
-                            seededrandom.b(i, l1, l);
+
+                            worldgenrandom.setFeatureSeed(i, l1, l);
 
                             try {
-                                WorldGenLevel.a(supplier1);
-                                placedfeature.b(WorldGenLevel, this, seededrandom, BlockPos);
-                            } catch (Exception var30) {
-                                CrashReport crashreport1 = CrashReport.a(var30, "Feature placement");
-                                CrashReportCategory crashreportsystemdetails1 = crashreport1.a("Feature");
+                                level.setCurrentlyGenerating(supplier1);
+                                featureplacer.placeWithBiomeCheck(placedfeature, worldgenrandom, blockpos);
+                            } catch (Exception exception1) {
+                                CrashReport crashreport1 = CrashReport.forThrowable(exception1, "Feature placement");
+                                CrashReportCategory crashreportcategory1 = crashreport1.addCategory("Feature");
+
                                 Objects.requireNonNull(supplier1);
-                                Objects.requireNonNull(supplier1);
-                                crashreportsystemdetails1.a("Description", supplier1::get);
+                                crashreportcategory1.setDetail("Description", supplier1::get);
                                 throw new ReportedException(crashreport1);
                             }
                         }
-                    }
-*/
+                    }*/
                 }
 
-                worldGenLevel.setCurrentlyGenerating((Supplier)null);
+                level.setCurrentlyGenerating((Supplier) null);
                 if (SharedConstants.DEBUG_FEATURE_COUNT) {
-                    FeatureCountTracker.chunkDecorated(worldGenLevel.getLevel());
+                    FeatureCountTracker.chunkDecorated(level.getLevel());
                 }
-            } catch (Exception var32) {
-                CrashReport crashreport2 = CrashReport.forThrowable(var32, "Biome decoration");
-                crashreport2.addCategory("Generation").setDetail("CenterX", ChunkPos.x()).setDetail("CenterZ", ChunkPos.z()).setDetail("Decoration Seed", i);
+
+            } catch (Exception exception2) {
+                CrashReport crashreport2 = CrashReport.forThrowable(exception2, "Biome decoration");
+
+                crashreport2.addCategory("Generation").setDetail("CenterX", chunkpos.x()).setDetail("CenterZ", chunkpos.z()).setDetail("Decoration Seed", i);
                 throw new ReportedException(crashreport2);
             }
         }
@@ -367,10 +379,11 @@ public class NMSChunkGenerator extends ChunkGenerator {
         // Use twBS as it is the biome provider that actually calculates biomes.
         // The other one only returns river/plains
         return CompletableFuture.supplyAsync(()->{
-            chunkAccess.fillBiomes(biomeResolver);
+            chunkAccess.fillBiomes(new CachedChunkBiomeResolver(chunkAccess,
+                    twBS.getOrCreateBiomeResolver(), BiomeManager.obfuscateSeed(randomState.seed())));
             // Call delegate to apply spigot ChunkGenerator;
             return delegate.buildTerrain(chunkAccess,blender,randomState, structuremanager, worldGenRegion, biome)
-                    .join();
+                           .join();
         }, Util.backgroundExecutor().forName("buildTerrain"));
     }
 
@@ -404,15 +417,15 @@ public class NMSChunkGenerator extends ChunkGenerator {
             if(!(pop instanceof VanillaStructurePopulator vpop)) continue;
             // possibleStructureSets
             possibleStructureSets.stream()
-                .filter((resourceLoc) -> {
-                   return vpop.structureRegistryKey.equals(
-                           resourceLoc.getPath()); // Identifier.getPath()
-                })
-                //Registries.STRUCTURE_SET
-                .map(structureSetRegistry::getValue)
-                .filter(Objects::nonNull)
-                .map(structureSetRegistry::wrapAsHolder)
-                .forEachOrdered(list::add);
+                                 .filter((resourceLoc) -> {
+                                     return vpop.structureRegistryKey.equals(
+                                             resourceLoc.getPath()); // Identifier.getPath()
+                                 })
+                                 //Registries.STRUCTURE_SET
+                                 .map(structureSetRegistry::getValue)
+                                 .filter(Objects::nonNull)
+                                 .map(structureSetRegistry::wrapAsHolder)
+                                 .forEachOrdered(list::add);
 
         }
         return list.isEmpty() ? CompletableFuture.completedFuture(centerChunk) : CompletableFuture.supplyAsync(() -> {
@@ -465,14 +478,14 @@ public class NMSChunkGenerator extends ChunkGenerator {
 
     @Override // getFirstFreeHeight
     public int getFirstFreeHeight(int i, int j, Heightmap.Types heightmap_type,
-                 LevelHeightAccessor levelheightaccessor, RandomState randomstate) {
+                                  LevelHeightAccessor levelheightaccessor, RandomState randomstate) {
         return this.getFirstFreeHeight(i, j, heightmap_type, levelheightaccessor, randomstate);
     }
 
 
     @Override // getFirstOccupiedHeight
     public int getFirstOccupiedHeight(int i, int j, Heightmap.Types heightmap_type,
-                 LevelHeightAccessor levelheightaccessor, RandomState randomstate) {
+                                      LevelHeightAccessor levelheightaccessor, RandomState randomstate) {
         return this.getFirstOccupiedHeight(i, j, heightmap_type, levelheightaccessor, randomstate) - 1;
     }
 
