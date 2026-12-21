@@ -3,13 +3,13 @@ package org.terraform.biome.flat;
 import org.bukkit.Material;
 import org.bukkit.block.Biome;
 import org.bukkit.block.BlockFace;
-import org.bukkit.generator.ChunkGenerator;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeBlender;
 import org.terraform.biome.BiomeHandler;
 import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.HeightMap;
+import org.terraform.coregen.chunkdata.ITfgChunkData;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.SimpleLocation;
@@ -24,7 +24,6 @@ import org.terraform.utils.noise.NoiseCacheHandler;
 import org.terraform.utils.noise.NoiseCacheHandler.NoiseCacheEntry;
 
 import java.util.EnumSet;
-import java.util.HashSet;
 import java.util.Random;
 
 public class PetrifiedCliffsHandler extends BiomeHandler {
@@ -134,7 +133,7 @@ public class PetrifiedCliffsHandler extends BiomeHandler {
     public void transformTerrain(@NotNull ChunkCache cache,
                                  @NotNull TerraformWorld tw,
                                  Random random,
-                                 ChunkGenerator.@NotNull ChunkData chunk,
+                                 ITfgChunkData chunk,
                                  int x,
                                  int z,
                                  int chunkX,

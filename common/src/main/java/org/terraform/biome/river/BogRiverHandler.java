@@ -2,7 +2,6 @@ package org.terraform.biome.river;
 
 import org.bukkit.Material;
 import org.bukkit.block.Biome;
-import org.bukkit.generator.ChunkGenerator;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.BiomeBank;
 import org.terraform.biome.BiomeHandler;
@@ -10,6 +9,7 @@ import org.terraform.biome.custombiomes.CustomBiomeType;
 import org.terraform.biome.flat.MuddyBogHandler;
 import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.bukkit.TerraformGenerator;
+import org.terraform.coregen.chunkdata.ITfgChunkData;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.TerraformWorld;
@@ -61,7 +61,7 @@ public class BogRiverHandler extends BiomeHandler {
     public void transformTerrain(@NotNull ChunkCache cache,
                                  @NotNull TerraformWorld tw,
                                  Random random,
-                                 ChunkGenerator.@NotNull ChunkData chunk,
+                                 ITfgChunkData chunk,
                                  int x,
                                  int z,
                                  int chunkX,

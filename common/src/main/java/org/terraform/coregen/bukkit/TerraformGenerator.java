@@ -12,6 +12,8 @@ import org.terraform.biome.BiomeHandler;
 import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.HeightMap;
 import org.terraform.coregen.TerraformPopulator;
+import org.terraform.coregen.chunkdata.BukkitChunkData;
+import org.terraform.coregen.chunkdata.ITfgChunkData;
 import org.terraform.data.DudChunkData;
 import org.terraform.data.SimpleChunkLocation;
 import org.terraform.data.TWCoordPair;
@@ -26,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+//Try to ensure that this class has no state.
 public class TerraformGenerator extends ChunkGenerator {
     public static final List<SimpleChunkLocation> preWorldInitGen = new ArrayList<>();
     // Explode if a read is attempted. Transform Handlers are not supposed to read.
@@ -115,15 +118,12 @@ public class TerraformGenerator extends ChunkGenerator {
      * then flush it into the CHUNK_CACHE after generation, which is
      * dumb. That's dumb.
      */
-    public void generateNoise(@NotNull WorldInfo worldInfo,
-                              @NotNull Random dontCareRandom,
-                              int chunkX,
-                              int chunkZ,
-                              @NotNull ChunkData chunkData)
-    {
+    public static void tfgFillChunk(TerraformWorld tw,
+                                    @NotNull Random dontCareRandom,
+                                    int chunkX, int chunkZ,
+                                    @NotNull ITfgChunkData chunkData){
         TerraformGeneratorPlugin.watchdogSuppressant.tickWatchdog();
 
-        TerraformWorld tw = TerraformWorld.get(worldInfo.getName(), worldInfo.getSeed());
         ChunkCache cache = getCache(tw, chunkX, chunkZ);
 
         // For transformation ONLY
@@ -148,9 +148,9 @@ public class TerraformGenerator extends ChunkGenerator {
 
                 //Iterate the remaining area to carve out caves
                 for (int y = (int) height; y >= TerraformGeneratorPlugin.injector.getMinY(); y--) {
-                   if (y >= 0 && y <= 2) {
-                       chunkData.setBlock(x, y, z, GenUtils.randChoice(
-                               dontCareRandom,CommonMat.DEEPSLATE, CommonMat.STONE));
+                    if (y >= 0 && y <= 2) {
+                        chunkData.setBlock(x, y, z, GenUtils.randChoice(
+                                dontCareRandom,CommonMat.DEEPSLATE, CommonMat.STONE));
                     }
 
                     // Set cave air if a cave CAN be carved here
@@ -210,6 +210,16 @@ public class TerraformGenerator extends ChunkGenerator {
         // After this whole song and dance, place bedrock in one operation
         chunkData.setRegion(0,TerraformGeneratorPlugin.injector.getMinY(), 0,
                 16,TerraformGeneratorPlugin.injector.getMinY()+1, 16, CommonMat.BEDROCK);
+    }
+    public void generateNoise(@NotNull WorldInfo worldInfo,
+                              @NotNull Random dontCareRandom,
+                              int chunkX,
+                              int chunkZ,
+                              @NotNull ChunkData chunkData)
+    {
+        ITfgChunkData tfgChunkData = new BukkitChunkData(chunkData);
+        TerraformWorld tw = TerraformWorld.get(worldInfo.getName(),worldInfo.getSeed());
+        tfgFillChunk(tw, dontCareRandom, chunkX, chunkZ, tfgChunkData);
     }
 
     /**

@@ -2,12 +2,12 @@ package org.terraform.biome;
 
 import org.bukkit.Material;
 import org.bukkit.block.Biome;
-import org.bukkit.generator.ChunkGenerator;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.terraform.biome.custombiomes.CustomBiomeType;
 import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.HeightMap;
+import org.terraform.coregen.chunkdata.ITfgChunkData;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.TerraformWorld;
 
@@ -87,7 +87,7 @@ public abstract class BiomeHandler {
     public void transformTerrain(ChunkCache cache,
                                  TerraformWorld tw,
                                  Random random,
-                                 ChunkGenerator.ChunkData chunk,
+                                 ITfgChunkData chunk,
                                  int x,
                                  int z,
                                  int chunkX,

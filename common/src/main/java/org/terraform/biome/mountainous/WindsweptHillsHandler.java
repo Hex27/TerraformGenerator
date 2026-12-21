@@ -1,20 +1,17 @@
 package org.terraform.biome.mountainous;
 
-import org.apache.commons.lang.StringUtils;
 import org.bukkit.Material;
 import org.bukkit.block.Biome;
-import org.bukkit.generator.ChunkGenerator;
 import org.jetbrains.annotations.NotNull;
 import org.terraform.biome.*;
 import org.terraform.coregen.ChunkCache;
 import org.terraform.coregen.HeightMap;
-import org.terraform.coregen.bukkit.PhysicsUpdaterPopulator;
 import org.terraform.coregen.bukkit.TerraformGenerator;
+import org.terraform.coregen.chunkdata.ITfgChunkData;
 import org.terraform.coregen.populatordata.PopulatorDataAbstract;
 import org.terraform.data.SimpleBlock;
 import org.terraform.data.SimpleLocation;
 import org.terraform.data.TerraformWorld;
-import org.terraform.main.TerraformGeneratorPlugin;
 import org.terraform.small_items.PlantBuilder;
 import org.terraform.tree.FractalTreeBuilder;
 import org.terraform.tree.FractalTypes;
@@ -24,7 +21,6 @@ import org.terraform.utils.blockdata.CommonMat;
 import org.terraform.utils.version.V_1_19;
 
 import java.lang.ref.SoftReference;
-import java.util.Arrays;
 import java.util.Random;
 
 public class WindsweptHillsHandler extends AbstractMountainHandler {
@@ -64,7 +60,7 @@ public class WindsweptHillsHandler extends AbstractMountainHandler {
     public void transformTerrain(@NotNull ChunkCache cache,
                                  TerraformWorld tw,
                                  Random random,
-                                 ChunkGenerator.@NotNull ChunkData chunk,
+                                 ITfgChunkData chunk,
                                  int x,
                                  int z,
                                  int chunkX,
