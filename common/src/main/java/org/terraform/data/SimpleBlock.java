@@ -423,6 +423,12 @@ public class SimpleBlock {
         }
     }
 
+    public void RSolSetType(@NotNull Material... types) {
+        if (isSolid()) {
+            setType(types);
+        }
+    }
+
     /**
      * @return the popData
      */

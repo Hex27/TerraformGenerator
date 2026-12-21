@@ -96,13 +96,13 @@ public class PopulatorDataICA extends PopulatorDataICABiomeWriterAbstract {
             }
         }
 
-        ica.setBiome(rawX >> 2, rawY >> 2, rawZ >> 2, targetBiome);
+        ica.setBiome(rawX, rawY, rawZ, targetBiome);
     }
 
     @Override
     public void setBiome(int rawX, int rawY, int rawZ, org.bukkit.block.Biome biome) {
-        // TerraformGeneratorPlugin.logger.info("Set " + rawX + "," + rawY + "," + rawZ + " to " + biome);
-        ica.setBiome(rawX >> 2, rawY >> 2, rawZ >> 2,
+        //TerraformGeneratorPlugin.logger.info("Set " + rawX + "," + rawY + "," + rawZ + " to " + biome);
+        ica.setBiome(rawX, rawY, rawZ,
                 Objects.requireNonNull(CraftBiome.bukkitToMinecraftHolder(biome))
         );
     }

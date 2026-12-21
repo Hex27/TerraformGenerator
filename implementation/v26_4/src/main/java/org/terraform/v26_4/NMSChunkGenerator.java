@@ -390,8 +390,7 @@ public class NMSChunkGenerator extends ChunkGenerator {
             @NonNull Set<Holder<Biome>> biome)
     {
         // POPULATES BIOMES. IMPORTANT
-        // Use twBS as it is the biome provider that actually calculates biomes.
-        // The other one only returns river/plains
+        // Biomesource now contains the TerraformGenerator biome logic.
         return CompletableFuture.supplyAsync(()->{
             //biomeSource should be TerraformWorldproviderBiome, which accepts a null sampler.
             chunkAccess.fillBiomes(new CachedChunkBiomeResolver(chunkAccess,
